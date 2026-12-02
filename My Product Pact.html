@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Product Pact</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a phone-sized app. One question per screen, big tap targets,
+   ending in a dark "pact card" that is the one object the customer keeps.
+   Single light theme by choice, so the pact card always looks the same. */
+:root {
+  --bg: #f2f4fb;
+  --surface: #ffffff;
+  --ink: #17173a;
+  --ink-soft: #5b5d7e;
+  --line: #dcdfee;
+  --coral: #f2503f;
+  --coral-dark: #cf3b2c;
+  --mint: #c8f1e1;
+  --mint-ink: #0c6a4c;
+  --butter: #ffe7a0;
+  --butter-ink: #7a5600;
+  --rose: #ffd9d4;
+  --rose-ink: #a02a1e;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "DM Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.45; }
+.app { max-width: 460px; margin: 0 auto; padding: 16px 16px 40px; display: flex; flex-direction: column; gap: 16px; min-height: 100%; }
+.top { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.logo { font-family: var(--font-display); font-weight: 800; font-size: 18px; letter-spacing: -0.01em; }
+.logo i { font-style: normal; color: var(--coral); }
+.back { font: inherit; border: 0; background: var(--surface); color: var(--ink); border-radius: 999px; width: 40px; height: 40px; cursor: pointer; font-size: 18px; border: 1px solid var(--line); }
+.bar { flex: 1; height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--coral); border-radius: 99px; transition: width .35s ease; }
+.screen { display: flex; flex-direction: column; gap: 16px; animation: in .28s ease; }
+@keyframes in { from { transform: translateY(8px); opacity: .4; } to { transform: none; opacity: 1; } }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(30px, 9vw, 40px); line-height: 1.04; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--coral); }
+h2 { font-family: var(--font-display); font-weight: 800; font-size: 26px; line-height: 1.1; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+h3 { font-size: 15px; font-weight: 700; margin: 0; }
+p { margin: 0; }
+.sub { color: var(--ink-soft); font-size: 16px; }
+.small { font-size: 13px; color: var(--ink-soft); }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tiles.one { grid-template-columns: 1fr; }
+button.tile {
+  font: inherit; color: var(--ink); text-align: left; cursor: pointer;
+  background: var(--surface); border: 2px solid transparent; border-radius: 18px;
+  padding: 14px; min-height: 76px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  box-shadow: 0 1px 0 var(--line), 0 6px 16px -12px rgba(23,23,58,.35);
+  transition: transform .1s, border-color .12s;
+}
+button.tile:active { transform: scale(.98); }
+button.tile:hover { border-color: var(--line); }
+button.tile[aria-pressed="true"] { border-color: var(--coral); }
+.tile .t { font-weight: 700; line-height: 1.2; }
+.tile .d { font-size: 13px; color: var(--ink-soft); }
+.dot { width: 22px; height: 22px; border-radius: 8px; }
+.c1 { background: var(--mint); } .c2 { background: var(--butter); } .c3 { background: var(--rose); } .c4 { background: #d6dcff; }
+.tag { align-self: flex-start; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 3px 10px; border-radius: 99px; background: var(--mint); color: var(--mint-ink); }
+.tag.warn { background: var(--butter); color: var(--butter-ink); }
+.tag.stop { background: var(--rose); color: var(--rose-ink); }
+.cta {
+  font: inherit; font-weight: 700; font-size: 17px; cursor: pointer; border: 0; border-radius: 16px;
+  background: var(--coral); color: #fff; padding: 16px 18px; min-height: 56px; width: 100%;
+  box-shadow: 0 8px 18px -10px var(--coral);
+}
+.cta:hover { background: var(--coral-dark); }
+.cta[disabled] { opacity: .4; cursor: not-allowed; box-shadow: none; }
+.ghost { font: inherit; font-weight: 700; cursor: pointer; background: transparent; color: var(--ink); border: 2px solid var(--line); border-radius: 16px; padding: 13px 16px; min-height: 52px; width: 100%; }
+.ghost:hover { border-color: var(--ink); }
+button:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.box { background: var(--surface); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 0 var(--line); }
+.box.warn { background: var(--butter); } .box.stop { background: var(--rose); } .box.good { background: var(--mint); }
+.steps3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.steps3 div { background: var(--surface); border-radius: 14px; padding: 12px 10px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+.steps3 b { font-family: var(--font-display); font-size: 20px; color: var(--coral); }
+
+/* Pact card */
+.pact { background: var(--ink); color: #fff; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 16px; position: relative; overflow: hidden; }
+.pact::after { content: ""; position: absolute; right: -40px; top: -40px; width: 140px; height: 140px; border-radius: 50%; background: var(--coral); opacity: .9; }
+.pact > * { position: relative; z-index: 1; }
+.pact .eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--butter); font-weight: 700; }
+.pact .pname { font-family: var(--font-display); font-weight: 800; font-size: 24px; line-height: 1.1; max-width: 80%; }
+.pact .row { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid rgba(255,255,255,.18); padding-top: 14px; }
+.pact .who { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--mint); font-weight: 700; }
+.mile { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: baseline; font-size: 15px; }
+.mile .date { font-weight: 700; color: var(--butter); font-variant-numeric: tabular-nums; }
+.pact .big { font-family: var(--font-display); font-weight: 800; font-size: 30px; color: var(--butter); line-height: 1; }
+.pact .note { font-size: 14px; color: rgba(255,255,255,.8); }
+.stepper { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.stepper button { font: inherit; font-weight: 700; width: 36px; height: 40px; border-radius: 12px; border: 0; background: rgba(255,255,255,.16); color: #fff; cursor: pointer; font-size: 18px; }
+.stepper input { font: inherit; width: 72px; height: 40px; border-radius: 12px; border: 0; padding: 0 10px; background: #fff; color: var(--ink); font-weight: 700; }
+.stepper label { font-size: 14px; color: rgba(255,255,255,.8); }
+
+/* Dashboard */
+.ring { display: grid; place-items: center; }
+.ring svg { width: 190px; height: 190px; }
+.ring .n { font-family: var(--font-display); font-weight: 800; font-size: 44px; fill: var(--ink); }
+.ring .l { font-size: 12px; fill: var(--ink-soft); letter-spacing: .08em; text-transform: uppercase; }
+.week { display: flex; gap: 6px; }
+.week span { flex: 1; height: 10px; border-radius: 99px; background: var(--line); }
+.week span.on { background: var(--coral); }
+.preview { border: 2px dashed var(--line); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 99px; padding: 7px 12px; min-height: 36px; }
+.chips button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+details { background: var(--surface); border-radius: 16px; padding: 12px 14px; font-size: 14px; }
+details summary { cursor: pointer; font-weight: 700; }
+details ul { margin: 10px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; color: var(--ink-soft); }
+details b { color: var(--ink); }
+footer { font-size: 12px; color: var(--ink-soft); display: flex; flex-direction: column; gap: 6px; }
+textarea { font: inherit; font-size: 14px; width: 100%; min-height: 140px; border-radius: 12px; border: 1px solid var(--line); padding: 10px; }
+@media (max-width: 340px) { .tiles { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top" id="top"></div>
+  <main id="screen" class="screen" aria-live="polite"></main>
+  <details>
+    <summary>The behavioural science behind this</summary>
+    <ul>
+      <li><b>One default, not a shelf.</b> People freeze when choices look alike. The app pre-selects the product built for the goal.</li>
+      <li><b>A dated promise.</b> A vague "results with regular use" cannot be judged. A date can.</li>
+      <li><b>A plan tied to a habit.</b> "In my evening shower" is kept far more often than "daily".</li>
+      <li><b>Price per day.</b> A bottle price feels large. The same money as a daily amount feels fair.</li>
+      <li><b>A head start.</b> The progress ring starts part-filled, because progress already made is hard to abandon.</li>
+      <li><b>Streaks.</b> People work harder to keep a streak than to earn a reward.</li>
+      <li><b>An honest exit.</b> The app says when it is fair to stop. A brand that tells you when to quit is one you believe when it says keep going.</li>
+    </ul>
+  </details>
+  <footer>
+    <p>General guidance to help you choose and stick with a product. Not medical advice. Follow the instructions on your pack, and see a doctor for anything that worries you.</p>
+    <p>Product purposes, ingredients and prices come from public listings read on 2 December 2026. Timelines are typical for each kind of ingredient and differ from person to person.</p>
+    <p>An unofficial concept built for the Mosaic Fellowship Builder Challenge. Not made or endorsed by Be Bodywise or Mosaic Wellness. Your answers stay in this browser only.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var GOALS = [
+    { id: "acne", label: "Body acne or bumps", phrase: "body acne or bumps", c: "c3" },
+    { id: "strawberry", label: "Strawberry skin", phrase: "strawberry skin or rough patches", c: "c3" },
+    { id: "tan", label: "Body tan", phrase: "body tan", c: "c2" },
+    { id: "dry", label: "Dry skin", phrase: "dry skin", c: "c1" },
+    { id: "underarm", label: "Underarm odour or darkness", phrase: "underarm odour or darkness", c: "c4" },
+    { id: "hairfall", label: "Hair fall or thinning", phrase: "hair fall or thinning", c: "c2" },
+    { id: "frizz", label: "Frizzy or dull hair", phrase: "frizzy or dull hair", c: "c1" }
+  ];
+
+  var SHOWER = ["In my morning shower", "In my evening shower"];
+  var ACID_STOP = "burning, redness that lasts more than a day, or peeling";
+
+  var PRODUCTS = [
+    { id: "aha", name: "5% AHA BHA De-Tan Body Wash", short: "Exfoliating wash. Clears the dead top layer of skin.",
+      madeFor: ["tan", "strawberry", "acne"], acid: true, scent: "unknown", price: 749, weeks: 6, anchors: SHOWER,
+      miles: [[7, "Skin feels cleaner and smoother"], [28, "Rough patches and bumps look calmer"], [56, "Tan and marks look lighter"]],
+      decide: 56, stop: ACID_STOP,
+      tip: "Moisturise after, and use sunscreen on skin that sees daylight.",
+      notes: { dry: "This wash exfoliates. It does not moisturise, and can leave dry skin drier." } },
+    { id: "sa", name: "1% Salicylic Acid Body Wash", short: "Pore-clearing wash for acne on back, chest and arms.",
+      madeFor: ["acne", "strawberry"], acid: true, scent: "unknown", price: null, weeks: 6, anchors: SHOWER,
+      miles: [[7, "Skin feels cleaner and less oily"], [28, "Fewer new spots"], [56, "Clearer skin overall"]],
+      decide: 56, stop: ACID_STOP,
+      tip: "Moisturise after. Old marks fade more slowly than new spots stop.",
+      notes: { tan: "It clears pores. It is not sold for removing tan.", dry: "It is made to cut oil, so it can leave dry skin drier." } },
+    { id: "nia", name: "5% Niacinamide Body Wash with Aloe Vera", short: "Gentle, hydrating daily wash.",
+      madeFor: ["dry"], acid: false, scent: "unknown", price: null, weeks: 6, anchors: SHOWER,
+      miles: [[3, "Skin feels soft, not tight, after a shower"], [14, "Less flaking and roughness"], [28, "Skin stays comfortable through the day"]],
+      decide: 28, stop: "stinging, itching or cracked skin",
+      tip: "Put a body lotion on damp skin straight after. A wash alone will not fix very dry skin.",
+      notes: { acne: "It hydrates. It has no acid to clear pores.", strawberry: "It hydrates. It does not exfoliate rough patches.", tan: "It hydrates. It does not exfoliate the tanned top layer." } },
+    { id: "roll", name: "4% AHA BHA Underarm Roll On", short: "Controls odour and helps even out underarm skin.",
+      madeFor: ["underarm"], acid: true, scent: "choice", price: null, weeks: 8, anchors: ["After my morning shower", "Just before I get dressed"],
+      miles: [[1, "Less odour through the day"], [21, "Underarm skin feels smoother"], [56, "Darkness looks a little lighter"]],
+      decide: 56, stop: "a rash, burning or itching that lasts",
+      tip: "Do not apply straight after shaving or waxing. It controls odour, not sweat.",
+      notes: {} },
+    { id: "hss", name: "Hair Strengthening Serum", short: "Finishing serum for frizz, shine and heat protection.",
+      madeFor: ["frizz"], acid: false, scent: "perfume", price: 499, weeks: 8, anchors: ["Right after I wash my hair", "Before I blow-dry or style"],
+      miles: [[1, "Hair looks smoother and shinier"], [7, "Hair is easier to manage after every wash"], [30, "Less breakage when brushing"]],
+      decide: 7, stop: "an itchy scalp, or hair that feels greasy and heavy",
+      tip: "Use on the lengths and ends only. Keep it off your scalp.",
+      notes: { hairfall: "The name says strengthening, but this serum goes on the lengths of your hair and is kept off the scalp. Hair fall starts at the root, so it will not reduce it." } },
+    { id: "rose", name: "Rosemary Hair Growth Serum (Roll On)", short: "Scalp serum for hair fall and thinning.",
+      madeFor: ["hairfall"], acid: false, scent: "unknown", price: 599, weeks: 6, anchors: ["Before bed, after I brush my teeth", "After my morning shower"],
+      miles: [[56, "Less hair in your comb and drain"], [75, "Hair fall clearly lower"], [90, "Short new hairs near the hairline"]],
+      decide: 90, stop: "hair falling suddenly or in patches",
+      tip: "Roll onto the scalp every day. Seeing nothing in the first month is normal, so do not stop then.",
+      notes: { frizz: "This goes on your scalp to act on the roots. It does nothing for the look of the hair strand." } }
+  ];
+
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var KEY = "product-pact-v1";
+
+  var S = { screen: "home", goal: null, product: null, skin: null, scent: null, anchor: null, price: null, weeks: null,
+            start: null, used: [], preview: 0, check: {}, copied: "" };
+
+  function load() { try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); if (o && o.start && find(PRODUCTS, o.product)) { for (var k in o) S[k] = o[k]; S.screen = "dash"; S.preview = 0; } } } catch (e) {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ goal: S.goal, product: S.product, skin: S.skin, scent: S.scent, anchor: S.anchor, price: S.price, weeks: S.weeks, start: S.start, used: S.used })); } catch (e) {} }
+  function clearSaved() { try { localStorage.removeItem(KEY); } catch (e) {} }
+
+  function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function matchesFor(goal) { return PRODUCTS.filter(function (p) { return p.madeFor.indexOf(goal) !== -1; }); }
+  function phrases(ids) { var n = ids.map(function (g) { return find(GOALS, g).phrase; }); return n.length === 1 ? n[0] : n.slice(0, -1).join(", ") + " and " + n[n.length - 1]; }
+  function dayKey(d) { return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+  function fmt(d) { return d.getDate() + " " + MONTHS[d.getMonth()]; }
+  function today() { var d = new Date(); d.setHours(12, 0, 0, 0); return addDays(d, S.preview); }
+  function startDate() { return S.start ? new Date(S.start) : today(); }
+  function dayNumber() { return Math.max(1, Math.round((today() - startDate()) / 86400000) + 1); }
+  function perDay() { return (S.price && S.weeks) ? Math.round(S.price / (S.weeks * 7)) : null; }
+
+  // Pure decisions -----------------------------------------------------------
+  function fit(goalId, productId) {
+    var p = find(PRODUCTS, productId), g = find(GOALS, goalId);
+    if (p.madeFor.indexOf(goalId) !== -1) return { ok: true };
+    return { ok: false, why: p.notes[goalId] || ("It is made for " + phrases(p.madeFor) + ", not for " + g.phrase + ".") };
+  }
+  function nextMile(p, day) { for (var i = 0; i < p.miles.length; i++) if (p.miles[i][0] >= day) return p.miles[i]; return null; }
+  function verdict(p, day, often, feel) {
+    if (feel === "bad") return { tone: "stop", tag: "Stop for now", head: "Take a break from it.", body: "Irritation is not part of the deal. Stop using it. If you have " + p.stop + ", speak to a doctor.", alt: true };
+    if (often === "hardly") return { tone: "warn", tag: "Too early to judge", head: "The product has not had a fair chance yet.", body: "You have hardly used it this week, so no result is not the product failing. Try again with your plan: " + (S.anchor ? S.anchor.charAt(0).toLowerCase() + S.anchor.slice(1) : "pick one fixed moment in your day") + ". Check in again next week." };
+    if (feel === "better") { var n = nextMile(p, day + 1); return { tone: "good", tag: "It is working", head: "Keep going. You are on track.", body: n ? "Next sign to look for: " + n[1].toLowerCase() + ", around " + fmt(addDays(startDate(), n[0])) + "." : "You have reached the last milestone. If you like where you are, this is a good time to reorder." }; }
+    if (day < p.decide) { var m = nextMile(p, day); return { tone: "warn", tag: "Normal at this point", head: "No change yet is expected.", body: "You are on day " + day + " of " + p.decide + ". " + (m ? "The next sign to look for is: " + m[1].toLowerCase() + ", around " + fmt(addDays(startDate(), m[0])) + "." : "") + " Do not judge it before " + fmt(addDays(startDate(), p.decide)) + "." }; }
+    return { tone: "stop", tag: "Fair to stop", head: "You gave it a real try.", body: "You used it properly past the decision date and saw no change. It is reasonable to stop. This one may simply not suit you.", alt: true };
+  }
+
+  // Rendering ----------------------------------------------------------------
+  var ORDER = ["goal", "product", "you", "when", "pact"];
+  function topBar() {
+    var i = ORDER.indexOf(S.screen), html = "";
+    if (i !== -1 || S.screen === "checkin" || S.screen === "verdict") html += '<button class="back" data-act="back" aria-label="Back">&#8592;</button>';
+    if (i !== -1) html += '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + (20 + i * 20) + '"><span style="width:' + (20 + i * 20) + '%"></span></div>';
+    else html += '<span class="logo">my product <i>pact</i></span>';
+    document.getElementById("top").innerHTML = html;
+  }
+  function tile(act, id, title, desc, pressed, colour) {
+    return '<button type="button" class="tile" data-act="' + act + '" data-id="' + esc(id) + '" aria-pressed="' + (pressed ? "true" : "false") + '">' +
+      (colour ? '<span class="dot ' + colour + '"></span>' : "") + '<span><span class="t">' + esc(title) + '</span>' + (desc ? '<br><span class="d">' + esc(desc) + '</span>' : "") + '</span></button>';
+  }
+
+  var V = {};
+  V.home = function () {
+    return '<h1>Make a 60-second <em>pact</em> with your product.</h1>' +
+      '<p class="sub">It promises you a result by a date. You promise to use it. On that date, you both find out.</p>' +
+      '<div class="steps3"><div><b>1</b>Tell us what you want to fix</div><div><b>2</b>Get a dated promise</div><div><b>3</b>Check in and know if it works</div></div>' +
+      '<button class="cta" data-act="go" data-id="goal">Start my pact</button>' +
+      '<p class="small">No sign-up. Takes about a minute.</p>';
+  };
+  V.goal = function () {
+    return '<h2>What do you want to fix?</h2><p class="sub">Pick the one that matters most right now.</p><div class="tiles">' +
+      GOALS.map(function (g) { return tile("goal", g.id, g.label, "", S.goal === g.id, g.c); }).join("") + '</div>';
+  };
+  V.product = function () {
+    var g = find(GOALS, S.goal), ms = matchesFor(S.goal), html = '<h2>Here is what is built for ' + esc(g.phrase) + '.</h2>';
+    html += '<p class="sub">We picked for you. Change it only if you already own something else.</p><div class="tiles one">';
+    html += ms.map(function (p, i) { return tile("product", p.id, p.name, p.short + (i === 0 ? " Our pick." : ""), S.product === p.id); }).join("") + '</div>';
+    var chosen = S.product ? find(PRODUCTS, S.product) : null, f = chosen ? fit(S.goal, S.product) : null;
+    if (chosen && !f.ok) {
+      html += '<div class="box stop"><span class="tag stop">Honest answer</span><h3>' + esc(chosen.name) + ' will not help with ' + esc(g.phrase) + '.</h3><p>' + esc(f.why) + '</p>' +
+        '<button class="cta" data-act="product" data-id="' + ms[0].id + '">Switch to ' + esc(ms[0].name) + '</button></div>';
+    }
+    html += '<details' + (chosen && !f.ok ? " open" : "") + '><summary>I already own a different product</summary><div class="tiles one" style="margin-top:10px">' +
+      PRODUCTS.filter(function (p) { return ms.indexOf(p) === -1; }).map(function (p) { return tile("product", p.id, p.name, p.short, S.product === p.id); }).join("") + '</div></details>';
+    html += '<button class="cta" data-act="go" data-id="you"' + (chosen && f.ok ? "" : " disabled") + '>Continue</button>';
+    return html;
+  };
+  V.you = function () {
+    return '<h2>Two quick things about you.</h2>' +
+      '<h3>Does your skin or scalp react easily?</h3><div class="tiles">' + tile("skin", "yes", "Yes, easily", "", S.skin === "yes") + tile("skin", "no", "No, usually fine", "", S.skin === "no") + '</div>' +
+      '<h3>Scented products?</h3><div class="tiles">' + tile("scent", "any", "I do not mind", "", S.scent === "any") + tile("scent", "low", "Little or none, please", "", S.scent === "low") + '</div>' +
+      '<button class="cta" data-act="go" data-id="when"' + (S.skin && S.scent ? "" : " disabled") + '>Continue</button>';
+  };
+  V.when = function () {
+    var p = find(PRODUCTS, S.product);
+    return '<h2>When will you use it?</h2><p class="sub">Tie it to something you already do every day. That is what makes it stick.</p><div class="tiles one">' +
+      p.anchors.map(function (a) { return tile("anchor", a, a, "", S.anchor === a); }).join("") + '</div>' +
+      '<button class="cta" data-act="go" data-id="pact"' + (S.anchor ? "" : " disabled") + '>See my pact</button>';
+  };
+  function flags(p) {
+    var out = [];
+    if (p.acid && S.skin === "yes") out.push("Your skin reacts easily and this contains acids. Patch-test for two days, then use it every other day for the first week.");
+    if (S.scent === "low" && p.scent === "perfume") out.push("This product contains perfume. Smell it before you commit.");
+    if (S.scent === "low" && p.scent === "choice") out.push("This comes in scented and fragrance-free versions. Pick fragrance-free.");
+    if (S.scent === "low" && p.scent === "unknown") out.push("The listing does not say how strongly it is scented. Check the pack.");
+    return out;
+  }
+  function pactCard(p) {
+    var st = startDate(), pd = perDay();
+    var h = '<div class="pact"><div class="eyebrow">Your pact, from ' + fmt(st) + '</div><div class="pname">' + esc(p.name) + '</div>';
+    h += '<div class="row"><div class="who">The product promises</div>' + p.miles.map(function (m) { return '<div class="mile"><span class="date">' + fmt(addDays(st, m[0])) + '</span><span>' + esc(m[1]) + '</span></div>'; }).join("") + '</div>';
+    h += '<div class="row"><div class="who">You promise</div><div>To use it <b>' + esc(S.anchor.charAt(0).toLowerCase() + S.anchor.slice(1)) + '</b>.</div><div class="note">' + esc(p.tip) + '</div></div>';
+    h += '<div class="row"><div class="who">Decision day</div><div class="big">' + fmt(addDays(st, p.decide)) + '</div><div class="note">Judge it on this day, not before. If nothing has changed by then, you are free to stop.</div></div>';
+    h += '<div class="row"><div class="who">What it really costs</div>' + (pd ? '<div class="big">&#8377;' + pd + ' a day</div>' : '<div class="note">Add the price you paid to see the cost per day.</div>') +
+      '<div class="stepper"><label for="price">Price &#8377;</label><input id="price" type="number" inputmode="numeric" min="0" value="' + (S.price || "") + '" placeholder="e.g. 599">' +
+      '<label>Lasts</label><button type="button" data-act="weeks" data-id="-1" aria-label="Fewer weeks">&minus;</button><b>' + S.weeks + ' weeks</b><button type="button" data-act="weeks" data-id="1" aria-label="More weeks">+</button></div></div>';
+    return h + '</div>';
+  }
+  V.pact = function () {
+    var p = find(PRODUCTS, S.product), fl = flags(p);
+    return '<h2>Here is your pact.</h2>' + pactCard(p) +
+      (fl.length ? '<div class="box warn"><span class="tag warn">Before you start</span>' + fl.map(function (f) { return '<p>' + esc(f) + '</p>'; }).join("") + '</div>' : "") +
+      '<button class="cta" data-act="start">I am in. Start day 1 today</button><button class="ghost" data-act="copy">Copy my pact as text</button>' +
+      (S.copied ? '<textarea readonly aria-label="Your pact as text">' + esc(S.copied) + '</textarea>' : "");
+  };
+  function streak() { var n = 0, d = today(); while (S.used.indexOf(dayKey(d)) !== -1) { n++; d = addDays(d, -1); } return n; }
+  V.dash = function () {
+    var p = find(PRODUCTS, S.product), day = dayNumber(), pct = Math.min(1, 0.12 + 0.88 * (day / p.decide)), C = 2 * Math.PI * 80;
+    var usedToday = S.used.indexOf(dayKey(today())) !== -1, st = streak(), n = nextMile(p, day), left = Math.max(0, p.decide - day), pd = perDay();
+    var h = '<span class="tag">' + esc(find(GOALS, S.goal).label) + '</span><h2>' + esc(p.name) + '</h2>';
+    h += '<div class="box"><div class="ring"><svg viewBox="0 0 200 200" role="img" aria-label="Day ' + day + ' of ' + p.decide + '"><circle cx="100" cy="100" r="80" fill="none" stroke="#dcdfee" stroke-width="16"/><circle cx="100" cy="100" r="80" fill="none" stroke="#f2503f" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + (C * pct).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 100 100)"/><text x="100" y="104" text-anchor="middle" class="n">' + Math.min(day, 999) + '</text><text x="100" y="128" text-anchor="middle" class="l">day of ' + p.decide + '</text></svg></div>' +
+      '<p style="text-align:center">' + (left > 0 ? '<b>' + left + ' days</b> to decision day, ' + fmt(addDays(startDate(), p.decide)) + '.' : '<b>Decision day has arrived.</b> Do your check-in.') + '</p>' +
+      (day <= 3 ? '<p class="small" style="text-align:center">You are already part of the way there. Choosing a product built for your goal was the first step.</p>' : "") + '</div>';
+    h += '<div class="box"><h3>Today</h3><p>' + esc(S.anchor) + '.</p>' +
+      (usedToday ? '<div class="box good" style="padding:12px"><b>Done for today.</b> ' + (st > 1 ? st + '-day streak. Do not break it tomorrow.' : 'Streak started. Come back tomorrow.') + '</div>'
+                 : '<button class="cta" data-act="used">I used it today</button>' + (st === 0 && S.used.length ? '<p class="small">Your streak reset. Start a new one now.</p>' : "")) +
+      '<div class="week" aria-hidden="true">' + [6, 5, 4, 3, 2, 1, 0].map(function (b) { return '<span class="' + (S.used.indexOf(dayKey(addDays(today(), -b))) !== -1 ? "on" : "") + '"></span>'; }).join("") + '</div><p class="small">Your last 7 days.</p></div>';
+    h += '<div class="box"><h3>Next sign to look for</h3><p>' + (n ? '<b>By ' + fmt(addDays(startDate(), n[0])) + ':</b> ' + esc(n[1].charAt(0).toLowerCase() + n[1].slice(1)) + '.' : 'You have passed every milestone.') + '</p>' +
+      (pd ? '<p class="small">So far this has cost you about &#8377;' + (pd * Math.min(day, S.weeks * 7)) + '. Stopping before decision day means paying for a result you did not wait for.</p>' : "") + '</div>';
+    h += '<button class="cta" data-act="go" data-id="checkin">Do my check-in</button>';
+    h += '<div class="preview"><h3>Try it: skip ahead in time</h3><p class="small">For anyone testing the app. Jump forward to see how the check-in changes.</p><div class="chips">' +
+      [[0, "Today"], [7, "Week 1"], [28, "Week 4"], [56, "Week 8"], [91, "Week 13"]].map(function (c) { return '<button type="button" data-act="preview" data-id="' + c[0] + '" aria-pressed="' + (S.preview === c[0]) + '">' + c[1] + '</button>'; }).join("") + '</div></div>';
+    h += '<button class="ghost" data-act="reset">End this pact and start over</button>';
+    return h;
+  };
+  V.checkin = function () {
+    var c = S.check;
+    return '<h2>Quick check-in.</h2><p class="sub">Two taps. Be honest. The app will be too.</p>' +
+      '<h3>This week, how often did you use it?</h3><div class="tiles one">' + tile("often", "all", "Every time I planned to", "", c.often === "all") + tile("often", "most", "Most times", "", c.often === "most") + tile("often", "hardly", "Hardly at all", "", c.often === "hardly") + '</div>' +
+      '<h3>What do you notice?</h3><div class="tiles one">' + tile("feel", "better", "It is getting better", "", c.feel === "better") + tile("feel", "same", "No change", "", c.feel === "same") + tile("feel", "bad", "It is irritating me or getting worse", "", c.feel === "bad") + '</div>' +
+      '<button class="cta" data-act="go" data-id="verdict"' + (c.often && c.feel ? "" : " disabled") + '>Tell me straight</button>';
+  };
+  V.verdict = function () {
+    var p = find(PRODUCTS, S.product), v = verdict(p, dayNumber(), S.check.often, S.check.feel);
+    var h = '<div class="box ' + v.tone + '"><span class="tag ' + (v.tone === "good" ? "" : v.tone) + '">' + esc(v.tag) + '</span><h2>' + esc(v.head) + '</h2><p>' + esc(v.body) + '</p></div>';
+    if (v.alt) {
+      var others = matchesFor(S.goal).filter(function (m) { return m.id !== p.id; });
+      h += '<div class="box"><h3>What next</h3>' + (others.length
+        ? '<p>Also built for ' + esc(find(GOALS, S.goal).phrase) + ':</p>' + others.map(function (o) { return '<p><b>' + esc(o.name) + '</b><br><span class="small">' + esc(o.short) + '</span></p>'; }).join("")
+        : '<p>Nothing else in this app is built for ' + esc(find(GOALS, S.goal).phrase) + '. Ask a Be Bodywise expert or a doctor what to try next.</p>') + '</div>';
+    }
+    return h + '<button class="cta" data-act="go" data-id="dash">Back to my pact</button>';
+  };
+
+  function pactText(p) {
+    var st = startDate(), pd = perDay();
+    return "MY PRODUCT PACT (" + fmt(st) + ")\n" + p.name + "\nGoal: " + find(GOALS, S.goal).phrase + "\n\nThe product promises:\n" +
+      p.miles.map(function (m) { return "- " + fmt(addDays(st, m[0])) + ": " + m[1]; }).join("\n") +
+      "\n\nI promise: to use it " + S.anchor.charAt(0).toLowerCase() + S.anchor.slice(1) + ".\nDecision day: " + fmt(addDays(st, p.decide)) + (pd ? "\nCost: about Rs " + pd + " a day" : "");
+  }
+
+  function render(keepFocus) {
+    topBar();
+    var el = document.getElementById("screen");
+    el.innerHTML = V[S.screen]();
+    if (!keepFocus) { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; try { window.scrollTo(0, 0); } catch (e) {} }
+  }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-act]") : null;
+    if (!b || b.disabled) return;
+    var act = b.getAttribute("data-act"), id = b.getAttribute("data-id"), stay = true;
+    if (act === "go") { S.screen = id; stay = false; if (id === "checkin") S.check = {}; }
+    else if (act === "back") { var i = ORDER.indexOf(S.screen); S.screen = i > 0 ? ORDER[i - 1] : (i === 0 ? "home" : "dash"); stay = false; }
+    else if (act === "goal") { S.goal = id; S.product = matchesFor(id)[0].id; S.anchor = null; S.screen = "product"; stay = false; }
+    else if (act === "product") { S.product = id; S.anchor = null; }
+    else if (act === "skin") S.skin = id;
+    else if (act === "scent") S.scent = id;
+    else if (act === "anchor") S.anchor = id;
+    else if (act === "weeks") S.weeks = Math.max(2, Math.min(16, S.weeks + parseInt(id, 10)));
+    else if (act === "often") S.check.often = id;
+    else if (act === "feel") S.check.feel = id;
+    else if (act === "preview") S.preview = parseInt(id, 10);
+    else if (act === "used") { var k = dayKey(today()); if (S.used.indexOf(k) === -1) S.used.push(k); save(); }
+    else if (act === "start") { var d = new Date(); d.setHours(12, 0, 0, 0); S.start = d.toISOString(); S.used = []; S.preview = 0; S.screen = "dash"; stay = false; save(); }
+    else if (act === "reset") { clearSaved(); S = { screen: "home", goal: null, product: null, skin: null, scent: null, anchor: null, price: null, weeks: null, start: null, used: [], preview: 0, check: {}, copied: "" }; stay = false; }
+    else if (act === "copy") { var txt = pactText(find(PRODUCTS, S.product)); S.copied = txt; try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(function () {}); } catch (err) {} }
+    if (S.screen === "pact" && S.weeks === null) { var p = find(PRODUCTS, S.product); S.weeks = p.weeks; S.price = p.price; }
+    if (act === "product" || act === "goal") { S.weeks = null; S.price = null; }
+    render(stay);
+  });
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.id === "price") { var v = parseInt(e.target.value, 10); S.price = v > 0 ? v : null; if (S.start) save(); render(true); }
+  });
+
+  load();
+  render(false);
+  window.__pact = { verdict: verdict, fit: fit, PRODUCTS: PRODUCTS };
+})();
+</script>
+</body>
+</html>
